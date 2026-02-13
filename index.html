@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Calculator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .calculator {
+      background: #2c3e50;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .display {
+      width: 100%;
+      height: 80px;
+      font-size: 2.5em;
+      text-align: right;
+      padding: 0 15px;
+      margin-bottom: 15px;
+      background: #34495e;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      height: 70px;
+      font-size: 1.5em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .number {
+      background: #3498db;
+      color: white;
+    }
+    .number:hover {
+      background: #2980b9;
+    }
+    .operator {
+      background: #e74c3c;
+      color: white;
+    }
+    .operator:hover {
+      background: #c0392b;
+    }
+    .sqrt {
+      background: #f39c12;
+      color: white;
+    }
+    .sqrt:hover {
+      background: #e67e22;
+    }
+    .equals {
+      background: #27ae60;
+      color: white;
+      grid-column: span 2;
+    }
+    .equals:hover {
+      background: #229954;
+    }
+    .clear {
+      background: #95a5a6;
+      color: white;
+    }
+    .clear:hover {
+      background: #7f8c8d;
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+    @media (max-width: 400px) {
+      .calculator {
+        padding: 15px;
+        margin: 10px;
+      }
+      .display {
+        font-size: 2em;
+        height: 70px;
+      }
+      button {
+        height: 60px;
+        font-size: 1.3em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <input type="text" class="display" id="display" readonly value="0">
+    <div class="buttons">
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button class="operator" onclick="appendToDisplay('/')">÷</button>
+      <button class="sqrt" onclick="appendToDisplay('√')">√</button>
+      <button class="operator" onclick="appendToDisplay('*')">×</button>
+      <button class="number" onclick="appendToDisplay('7')">7</button>
+      <button class="number" onclick="appendToDisplay('8')">8</button>
+      <button class="number" onclick="appendToDisplay('9')">9</button>
+      <button class="operator" onclick="appendToDisplay('-')">−</button>
+      <button class="number" onclick="appendToDisplay('4')">4</button>
+      <button class="number" onclick="appendToDisplay('5')">5</button>
+      <button class="number" onclick="appendToDisplay('6')">6</button>
+      <button class="operator" onclick="appendToDisplay('+')">+</button>
+      <button class="number" onclick="appendToDisplay('1')">1</button>
+      <button class="number" onclick="appendToDisplay('2')">2</button>
+      <button class="number" onclick="appendToDisplay('3')">3</button>
+      <button class="equals" onclick="calculate()" rowspan="2">=</button>
+      <button class="number" onclick="appendToDisplay('0')">0</button>
+      <button class="number" onclick="appendToDisplay('.')">.</button>
+    </div>
+  </div>
+  <script>
+    let display = document.getElementById('display');
+    let currentInput = '0';
+
+    function updateDisplay() {
+      display.value = currentInput;
+    }
+
+    function clearDisplay() {
+      currentInput = '0';
+      updateDisplay();
+    }
+
+    function appendToDisplay(value) {
+      if (currentInput === '0' && value !== '.') {
+        currentInput = value;
+      } else {
+        currentInput += value;
+      }
+      updateDisplay();
+    }
+
+    function calculate() {
+      try {
+        let expression = currentInput
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-');
+        
+        // Handle square root
+        while (expression.includes('√')) {
+          let match = expression.match(/√(\d+(\.\d+)?)/);
+          if (match) {
+            let num = parseFloat(match[1]);
+            let result = Math.sqrt(num);
+            expression = expression.replace('√' + match[1], result);
+          } else {
+            throw new Error('Invalid sqrt');
+          }
+        }
+        
+        let result = eval(expression);
+        
+        if (!isFinite(result)) {
+          throw new Error('Invalid operation');
+        }
+        
+        currentInput = Math.abs(result) > 1e12 ? result.toExponential(8) : result.toString();
+        updateDisplay();
+      } catch (error) {
+        currentInput = 'Error';
+        setTimeout(clearDisplay, 1500);
+      }
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9' || e.key === '.') {
+        appendToDisplay(e.key);
+      } else if (e.key === '+') {
+        appendToDisplay('+');
+      } else if (e.key === '-') {
+        appendToDisplay('−');
+      } else if (e.key === '*') {
+        appendToDisplay('×');
+      } else if (e.key === '/') {
+        appendToDisplay('÷');
+      } else if (e.key === 'Enter' || e.key === '=') {
+        calculate();
+      } else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+        clearDisplay();
+      }
+    });
+  </script>
+</body>
+</html>
